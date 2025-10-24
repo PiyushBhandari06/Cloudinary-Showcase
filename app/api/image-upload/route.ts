@@ -37,7 +37,10 @@ export async function POST(request: NextRequest) {
         const result = await new Promise<CloudinaryUploadResult>(
             (resolve, reject) => {
                 const uploadStream = cloudinary.uploader.upload_stream(
-                    { folder: 'nextjs-cloudinary-showcase-uploads' },
+                    {   
+                        resource_type: 'image',
+                        folder: 'image-uploads' 
+                    },
                     (error, result) => {
                         if (error) return reject(error);
                         else resolve(result as CloudinaryUploadResult);
@@ -49,7 +52,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ publicId: result.public_id }, { status: 200 });
 
     } catch (error) {
-        console.log('Upload Error:', error); 
+        console.log('Upload image Error:', error); 
         return NextResponse.json({ error: 'Failed to upload image' }, { status: 500 });
     }
 }
