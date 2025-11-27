@@ -20,16 +20,16 @@ interface CloudinaryUploadResult {
 }
 
 export async function POST(request: NextRequest) {
-    
-
     //this is universal way to send an image/file in nextjs:
     try {
+        // 1st check user is authenticated
         const { userId } = await auth();
 
         if(!userId) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
+        // 2nd check cloudinary config vars are present
         if(
             !process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 
             !process.env.CLOUDINARY_API_KEY || 
@@ -38,8 +38,10 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Cloudinary not configured' }, { status: 500 });
         }
 
+        // 3rd get the file and other form data
         const formData = await request.formData();
         const file = formData.get('file') as File || null;
+
         const title = formData.get('title') as string;
         const description = formData.get('description') as string;
         const originalSize = formData.get('originalSize') as string;
@@ -47,10 +49,9 @@ export async function POST(request: NextRequest) {
         if (!file) {
             return NextResponse.json({ error: 'No file uploaded' }, { status: 400 });
         }
-
+        
         const bytes = await file.arrayBuffer();
         const buffer = Buffer.from(bytes);
-        // these two lines can single handedly handle any file upload in nextjs
 
         const result = await new Promise<CloudinaryUploadResult>(
             (resolve, reject) => {
@@ -58,6 +59,7 @@ export async function POST(request: NextRequest) {
                     {   
                         resource_type: 'video',
                         folder: 'video-uploads' ,
+                        // to optimize video during upload :-
                         transformations: [
                             { quality: 'auto', fetch_format: 'mp4' }
                         ]
@@ -70,6 +72,7 @@ export async function POST(request: NextRequest) {
                 uploadStream.end(buffer);
             }
         )
+        // 4th save video info to database
         const video = await prisma.video.create({
             data: {
                 title,
@@ -83,7 +86,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ video }, { status: 201 });
 
     } catch (error) {
-        console.log('Upload video Error:', error); 
+        console.log('Upload video Error:', error); //🔴
         return NextResponse.json({ error: 'Failed to upload video' }, { status: 500 });
     }finally {
         await prisma.$disconnect();

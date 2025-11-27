@@ -14,7 +14,7 @@ datasource db {
 }
 
 model video {
-  id             String   @id @default(cuid())
+  id             String   @id @default(cuid())      //@id - makes this field the primary key.   //Sets the default value to a CUID (collision-resistant unique string)
   title          String
   description    String?
   publicId       String
