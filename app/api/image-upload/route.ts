@@ -27,19 +27,30 @@ interface CloudinaryUploadResult {
 
 
 
+//🤍this is universal way to send an image/file in nextjs:
 export async function POST(request: NextRequest) {
+    // 1. check user is authenticated :-
+
     // with destructuring:-
     const { userId } = await auth();
-
     // without destructuring:-
-    // const data = await auth();
-    // const userId = data.userId;
+        // const data = await auth();
+        // const userId = data.userId;
 
     if(!userId) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    
+    // 2. check cloudinary config vars are present
+    if(
+        !process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 
+        !process.env.CLOUDINARY_API_KEY || 
+        !process.env.CLOUDINARY_API_SECRET
+    ) {
+        return NextResponse.json({ error: 'Cloudinary not configured' }, { status: 500 });
+    }
 
-    //🤍this is universal way to send an image/file in nextjs:
+    // 3. get the file and other form data
     try {
         const formData = await request.formData();
         // What does formData() do?
@@ -51,6 +62,8 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'No file uploaded' }, { status: 400 });
         }
 
+        // 4. convert given file to bytes(in arraybuffer format) then to buffer(node.js buffer fromat) for cloudinary
+
         // This following code takes a file, uploaded through a Next.js API route, converts it into raw bytes, and uploads it to Cloudinary using an upload stream.
         // Finally, it returns the uploaded image’s public_id to the client.
 
@@ -61,7 +74,7 @@ export async function POST(request: NextRequest) {
         //  “Now, convert those bytes into a Buffer so Cloudinary can understand it.”
         // ✔ This flow makes the file compatible with Cloudinary's upload stream.
 
-
+        // 5. upload to cloudinary using upload_stream
         const result = await new Promise<CloudinaryUploadResult>(   //<CloudinaryUploadResult> tells TypeScript the Promise will resolve with that shape.
             (resolve, reject) => {
                 const uploadStream = cloudinary.uploader.upload_stream(     //Cloudinary gets the raw bytes and stores the image.

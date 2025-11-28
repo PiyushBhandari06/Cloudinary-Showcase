@@ -20,16 +20,16 @@ interface CloudinaryUploadResult {
 }
 
 export async function POST(request: NextRequest) {
-    //this is universal way to send an image/file in nextjs:
+    //🤍this is universal way to send a file in nextjs:
     try {
-        // 1st check user is authenticated
+        // 1. check user is authenticated
         const { userId } = await auth();
 
         if(!userId) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        // 2nd check cloudinary config vars are present
+        // 2. check cloudinary config vars are present
         if(
             !process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 
             !process.env.CLOUDINARY_API_KEY || 
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Cloudinary not configured' }, { status: 500 });
         }
 
-        // 3rd get the file and other form data
+        // 3. get the file and other form data
         const formData = await request.formData();
         const file = formData.get('file') as File || null;
 
@@ -50,9 +50,11 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'No file uploaded' }, { status: 400 });
         }
         
+        // 4. convert given file to bytes(in arraybuffer format) then to buffer(node.js buffer fromat) for cloudinary
         const bytes = await file.arrayBuffer();
         const buffer = Buffer.from(bytes);
 
+        // 5. upload to cloudinary using upload_stream
         const result = await new Promise<CloudinaryUploadResult>(
             (resolve, reject) => {
                 const uploadStream = cloudinary.uploader.upload_stream(
@@ -72,7 +74,8 @@ export async function POST(request: NextRequest) {
                 uploadStream.end(buffer);
             }
         )
-        // 4th save video info to database
+
+        // 6. save video info to database
         const video = await prisma.video.create({
             data: {
                 title,

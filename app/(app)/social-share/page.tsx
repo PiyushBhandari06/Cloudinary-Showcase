@@ -95,7 +95,6 @@ export default function SocialShare() {
         // After clicking the link, remove it from the document and revoke the object URL to free up memor :-
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
-        document.body.removeChild(link);
       });
   };
 
