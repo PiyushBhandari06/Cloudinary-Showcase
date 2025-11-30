@@ -11,7 +11,7 @@ dayjs.extend(relativeTime);
 // It is used to describe the shape of the props that a React component (usually a VideoCard component) should receive.
 interface VideoCardProps {
   video: video;
-  onDownload: (url: String, title: String) => void;
+  onDownload: (url: string, title: string) => void;
   // This defines a function prop.
   // It means the component must receive a function called onDownload that:
   // takes two parameters:

@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
                         resource_type: 'video',
                         folder: 'video-uploads' ,
                         // to optimize video during upload :-
-                        transformations: [
+                        transformation: [
                             { quality: 'auto', fetch_format: 'mp4' }
                         ]
                     },
